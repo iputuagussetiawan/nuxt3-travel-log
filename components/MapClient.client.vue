@@ -18,6 +18,12 @@ const fitToMarkers = async () => {
     const L = await import('leaflet')
     const leafletMap = map.value?.leafletObject
     if (!leafletMap) return
+    // A location was just created: zoom to it (and highlight it) instead of fitting everything
+    if (mapStore.focusPoint) {
+        mapStore.navigateToMarker(mapStore.focusPoint)
+        mapStore.focusPoint = null
+        return
+    }
     const points = mapStore.mapPoints
     if (!points.length) {
         leafletMap.setView(MAP_CENTER, 2, { animate: true })
@@ -59,6 +65,8 @@ watch(
     () => route.name,
     (newName) => {
         const name = newName?.toString() || ''
+        // Drop a pending zoom if the user went somewhere other than the list
+        if (name !== 'dashboard-locations') mapStore.focusPoint = null
         if (SHOW_MARKER_ON_PAGES.has(name)) {
             // Ensure draggable picker exists immediately
             if (!mapStore.addedPoint) {

@@ -5,6 +5,8 @@ export const useMapStore = defineStore('useMapStore', () => {
     const mapPoints = ref<MapPoint[]>([])
     const selectedPoint = ref<MapPoint | null>(null)
     const addedPoint = ref<MapPoint | null>(null)
+    // Point to zoom to on the next refit, instead of fitting all markers
+    const focusPoint = ref<MapPoint | null>(null)
 
     const setMap = (mapInstance: MyMap | null) => {
         map.value = mapInstance
@@ -53,6 +55,7 @@ export const useMapStore = defineStore('useMapStore', () => {
         flyToMarker,
         mapPoints,
         selectedPoint,
-        addedPoint
+        addedPoint,
+        focusPoint
     }
 })

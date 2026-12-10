@@ -13,20 +13,27 @@ const authStore = useAuthStore()
 await authStore.init()
 const route = useRoute()
 
-if (LOCATION_PAGES.has(route.name?.toString() || '')) {
-    await locationsStore.refreshLocations()
+async function refreshCurrentPageData() {
+    const name = route.name?.toString() || ''
+
+    if (LOCATION_PAGES.has(name)) {
+        await locationsStore.refreshLocations()
+    }
+
+    if (CURRENT_LOCATION_PAGES.has(name) || CURRENT_LOCATION_LOG_PAGES.has(name)) {
+        await locationsStore.refreshCurrentLocation()
+    }
+
+    if (CURRENT_LOCATION_LOG_PAGES.has(name)) {
+        await locationsStore.refreshCurrentLocationLog()
+    }
 }
 
-if (
-    CURRENT_LOCATION_PAGES.has(route.name?.toString() || '') ||
-    CURRENT_LOCATION_LOG_PAGES.has(route.name?.toString() || '')
-) {
-    await locationsStore.refreshCurrentLocation()
-}
+// This layout stays mounted while navigating between location pages, so its setup
+// runs only once. Refetch on every route change to pick up created/edited/deleted data.
+watch(() => [route.name, route.params.slug, route.params.id], refreshCurrentPageData)
 
-if (CURRENT_LOCATION_LOG_PAGES.has(route.name?.toString() || '')) {
-    await locationsStore.refreshCurrentLocationLog()
-}
+await refreshCurrentPageData()
 </script>
 
 <template>

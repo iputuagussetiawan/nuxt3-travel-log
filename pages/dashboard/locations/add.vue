@@ -2,7 +2,7 @@
 //1.modules import
 import { Button } from '@/components/ui/button'
 import { ArrowLeft } from 'lucide-vue-next'
-import { type InsertLocationType } from '~/lib/db/schema'
+import type { InsertLocationType, SelectLocationType } from '~/lib/db/schema'
 import LocationForm from '~/components/LocationForm.vue'
 
 //2.modules init
@@ -14,13 +14,16 @@ useSeoMeta({
 })
 const { $csrfFetch } = useNuxtApp()
 const router = useRouter()
+const mapStore = useMapStore()
 
 //3.methods
 async function onSubmit(values: InsertLocationType) {
-    await $csrfFetch('/api/locations', {
+    const createdLocation = await $csrfFetch<SelectLocationType>('/api/locations', {
         method: 'POST',
         body: values
     })
+    // The map zooms here once the refreshed locations are loaded
+    mapStore.focusPoint = createdLocation
 }
 function onSubmitComplete() {
     navigateTo({
